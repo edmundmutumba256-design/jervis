@@ -13,19 +13,12 @@ jobs:
         with:
           flutter-version: '3.22.0'
           channel: 'stable'
-          java-version: '17'
-      - name: Fix ML Kit + Gradle
+          java-version: '11'
+      - name: Fix ML Kit
         run: |
           PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
-          echo "Project in $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          sed -i 's/google_mlkit_text_recognition:.*/google_mlkit_text_recognition: ^0.14.0/' pubspec.yaml
-          # Fix Gradle for Java 17
-          WRAPPER=$(find . -name "gradle-wrapper.properties" | head -n 1)
-          echo "Wrapper: $WRAPPER"
-          cat "$WRAPPER"
-          sed -i 's|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-7.6.3-all.zip|' "$WRAPPER"
-          cat "$WRAPPER"
+          sed -i 's/google_mlkit_text_recognition:.*/google_mlkit_text_recognition: ^0.14.0/' pubspec.yaml || true
       - name: Build
         run: |
           PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
