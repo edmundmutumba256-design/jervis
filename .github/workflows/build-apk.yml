@@ -1,0 +1,30 @@
+name: Build JERVIS APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o jervis-v2.zip
+          ls -la
+          # Find where pubspec.yaml is
+          find . -name "pubspec.yaml" | head
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+      - name: Build
+        run: |
+          # Go into unzipped folder if needed
+          PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
+          echo "Project in $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          flutter pub get
+          flutter build apk --debug
+          cp build/app/outputs/flutter-apk/app-debug.apk $GITHUB_WORKSPACE/JERVIS.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JERVIS-apk
+          path: JERVIS.apk
