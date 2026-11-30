@@ -13,14 +13,19 @@ jobs:
         with:
           flutter-version: '3.22.0'
           channel: 'stable'
-      - name: Fix ML Kit versions
+          java-version: '17'
+      - name: Fix ML Kit + Gradle
         run: |
           PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
           echo "Project in $PROJECT_DIR"
           cd "$PROJECT_DIR"
-          # Upgrade text_recognition to 0.14.0 to match face_detection
           sed -i 's/google_mlkit_text_recognition:.*/google_mlkit_text_recognition: ^0.14.0/' pubspec.yaml
-          cat pubspec.yaml | grep mlkit
+          # Fix Gradle for Java 17
+          WRAPPER=$(find . -name "gradle-wrapper.properties" | head -n 1)
+          echo "Wrapper: $WRAPPER"
+          cat "$WRAPPER"
+          sed -i 's|distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-7.6.3-all.zip|' "$WRAPPER"
+          cat "$WRAPPER"
       - name: Build
         run: |
           PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
