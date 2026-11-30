@@ -1,4 +1,8 @@
-name: Build JERVIS APK
+Confirmed bro — now I have all 3. It's exactly what I thought:
+jervis depends on both google_mlkit_face_detection ^0.12.0 and google_mlkit_text_recognition ^0.13.0, version solving failed.Fix: Flutter itself tells us at line 51:
+Try upgrading your constraint on google_mlkit_text_recognition: flutter pub add google_mlkit_text_recognition:^0.14.0So we just make the builder auto-fix your pubspec.yaml before building.
+Do this:
+Go back to Code tabClick folder .github > workflows > build-apk.ymlClick the pencil ✏️ Edit button (top right)Delete everything and paste this new fixed version:yamlname: Build JERVIS APK
 on: [push]
 jobs:
   build:
@@ -9,17 +13,21 @@ jobs:
         run: |
           unzip -o jervis-v2.zip
           ls -la
-          # Find where pubspec.yaml is
-          find . -name "pubspec.yaml" | head
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.22.0'
           channel: 'stable'
-      - name: Build
+      - name: Fix ML Kit versions
         run: |
-          # Go into unzipped folder if needed
           PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
           echo "Project in $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          # Upgrade text_recognition to 0.14.0 to match face_detection
+          sed -i 's/google_mlkit_text_recognition:.*/google_mlkit_text_recognition: ^0.14.0/' pubspec.yaml
+          cat pubspec.yaml | grep mlkit
+      - name: Build
+        run: |
+          PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
           cd "$PROJECT_DIR"
           flutter pub get
           flutter build apk --debug
