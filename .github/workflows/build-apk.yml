@@ -1,32 +1,30 @@
 name: Build JERVIS APK
-on: [push]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: |
-          unzip -o jervis-v2.zip
-          ls -la
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.22.0'
           channel: 'stable'
-          java-version: '11'
-      - name: Fix ML Kit
-        run: |
-          PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
-          cd "$PROJECT_DIR"
-          sed -i 's/google_mlkit_text_recognition:.*/google_mlkit_text_recognition: ^0.14.0/' pubspec.yaml || true
-      - name: Build
-        run: |
-          PROJECT_DIR=$(dirname $(find . -name "pubspec.yaml" | head -n 1))
-          cd "$PROJECT_DIR"
-          flutter pub get
-          flutter build apk --debug
-          cp build/app/outputs/flutter-apk/app-debug.apk $GITHUB_WORKSPACE/JERVIS.apk
+
+      - run: flutter pub get
+      - run: flutter build apk --debug
+
       - uses: actions/upload-artifact@v4
         with:
-          name: JERVIS-apk
-          path: JERVIS.apk
+          name: jervis-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
